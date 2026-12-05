@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Study Planner</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Study Planner home">
+        <span class="brand-icon">✦</span>
+        <span>study<span class="brand-light">mate</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard"><span>▦</span> Dashboard</a>
+        <a class="nav-link" href="#tasks"><span>☷</span> My tasks</a>
+        <a class="nav-link" href="#add-task"><span>＋</span> Add a task</a>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-icon">✧</span>
+        <strong>One step at a time.</strong>
+        <p>Small, steady progress adds up. You’ve got this!</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="avatar">S</span>
+        <span><strong>Study space</strong><small>Your personal planner</small></span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="top">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> Dashboard</div>
+        <div class="topbar-actions">
+          <button class="sync-button" id="sync-button" type="button">↻ Sync CSV</button>
+          <div class="sync-pill sync-pending" id="sync-status" role="status" aria-live="polite">
+            <span class="sync-dot"></span>
+            <span id="sync-label">Connecting to tasks.csv…</span>
+          </div>
+          <div class="today-pill">
+            <span class="today-dot"></span>
+            <span id="today-label"></span>
+          </div>
+        </div>
+      </header>
+
+      <section class="welcome" id="dashboard">
+        <div>
+          <p class="eyebrow">YOUR STUDY OVERVIEW</p>
+          <h1>Let’s make today <span>count.</span></h1>
+          <p class="welcome-copy">
+            Keep your assignments organized and focus on what matters most.
+          </p>
+        </div>
+        <a class="button button-primary" href="#add-task"><span>＋</span> Add a task</a>
+      </section>
+
+      <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon icon-violet">☷</span>
+            <span class="stat-caption">ALL TASKS</span>
+          </div>
+          <strong class="stat-number" id="stat-all">0</strong>
+          <span class="stat-foot">in your planner</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon icon-amber">◷</span>
+            <span class="stat-caption">PENDING</span>
+          </div>
+          <strong class="stat-number" id="stat-pending">0</strong>
+          <span class="stat-foot">waiting to get started</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon icon-blue">↗</span>
+            <span class="stat-caption">IN PROGRESS</span>
+          </div>
+          <strong class="stat-number" id="stat-progress">0</strong>
+          <span class="stat-foot">you’re working on</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon icon-green">✓</span>
+            <span class="stat-caption">COMPLETED</span>
+          </div>
+          <strong class="stat-number" id="stat-completed">0</strong>
+          <span class="stat-foot">nice work!</span>
+        </article>
+      </section>
+
+      <section class="focus-card">
+        <div class="focus-icon">✦</div>
+        <div class="focus-copy">
+          <span class="focus-kicker">FOCUS FIRST</span>
+          <strong id="focus-title">You’re all caught up!</strong>
+          <span id="focus-detail">
+            Add a task and we’ll help you decide what to work on first.
+          </span>
+        </div>
+        <span class="focus-badge" id="focus-badge">ALL CLEAR</span>
+      </section>
+
+      <section class="task-section" id="tasks">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">STAY ON TRACK</p>
+            <h2>Your tasks</h2>
+          </div>
+          <span class="task-count" id="task-count">0 tasks</span>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box">
+            <span>⌕</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search tasks or subjects..."
+              aria-label="Search tasks or subjects"
+            >
+          </label>
+
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option>Pending</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+          </select>
+
+          <select id="priority-filter" aria-label="Filter by priority">
+            <option value="all">All priorities</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+
+          <select id="sort-select" aria-label="Sort tasks">
+            <option value="priority">Sort: Priority</option>
+            <option value="deadline">Sort: Deadline</option>
+            <option value="newest">Sort: Recently added</option>
+          </select>
+        </div>
+
+        <div class="task-list" id="task-list" aria-live="polite"></div>
+      </section>
+
+      <section class="add-section" id="add-task">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PLAN AHEAD</p>
+            <h2>Add a task</h2>
+          </div>
+          <span class="form-hint">Fields marked * are required</span>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <input type="hidden" id="editing-id">
+
+          <label class="field field-wide">
+            Task name *
+            <input
+              id="task-name"
+              name="name"
+              maxlength="100"
+              placeholder="e.g. Finish biology worksheet"
+              required
+            >
+          </label>
+
+          <label class="field">
+            Subject *
+            <input
+              id="task-subject"
+              name="subject"
+              maxlength="60"
+              placeholder="e.g. Biology"
+              required
+            >
+          </label>
+
+          <label class="field">
+            Task type *
+            <input
+              id="task-type"
+              name="taskType"
+              maxlength="50"
+              placeholder="e.g. Assignment, quiz, viva"
+              required
+            >
+          </label>
+
+          <label class="field">
+            Deadline *
+            <input id="task-deadline" name="deadline" type="date" required>
+          </label>
+
+          <label class="field">
+            Importance
+            <select id="task-importance" name="importance">
+              <option>Medium</option>
+              <option>Low</option>
+              <option>High</option>
+            </select>
+          </label>
+
+          <label class="field">
+            Difficulty
+            <select id="task-difficulty" name="difficulty">
+              <option>Medium</option>
+              <option>Easy</option>
+              <option>Hard</option>
+            </select>
+          </label>
+
+          <label class="field">
+            Estimated hours *
+            <input
+              id="task-hours"
+              name="hours"
+              type="number"
+              min="0.25"
+              step="0.25"
+              placeholder="e.g. 2"
+              required
+            >
+          </label>
+
+          <div class="form-actions">
+            <button class="button button-primary" type="submit" id="submit-button">
+              ＋ Add task
+            </button>
+            <button class="button button-quiet hidden" type="button" id="cancel-edit">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <footer class="page-footer">Made for your next little win <span>✦</span></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
